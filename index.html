@@ -42,7 +42,7 @@ const tl=new T.TextureLoader(),maxA=Math.min(8,ren.capabilities.getMaxAnisotropy
 const tx=(f,o={})=>new Promise((ok,no)=>tl.load(U(f),t=>{t.colorSpace=o.raw?T.NoColorSpace:T.SRGBColorSpace;if(o.rep){t.wrapS=t.wrapT=T.RepeatWrapping}t.anisotropy=o.an??1;if(o.ch)t.channel=o.ch;if(o.nomip){t.generateMipmaps=false;t.minFilter=T.LinearFilter}ok(t)},undefined,no));
 async function bin(f,n){const r=await fetch(f);if(!r.ok)throw Error(f);const rd=r.body.getReader(),b=new Uint8Array(n);let g=0;for(;;){const{done,value}=await rd.read();if(done)break;b.set(value,g);g+=value.length;$('bar').value=.05+.8*g/n}return b.buffer}
 // ---------- lock: on the public link, all house files are in one encrypted file
-const LOCK={"salt":"nL+FPPXAhBFKVFemUyP2Og==","iter":1500000,"iv":"RdAPTMM6iPkNBrwM","civ":"gRcI3nOn9i8Qq3Z7","check":"KDyUFFQXeRLqVAjb0vBBqh8z","size":11990409};let box=null;const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),U=f=>box?box.url(f):f;
+const LOCK={"salt":"nL+FPPXAhBFKVFemUyP2Og==","iter":1500000,"iv":"NpUJmaqoqXCYnTVJ","civ":"KaJsuvUuEubrM+P0","check":"1n/qoG1FT5YqpLZF4XR9YG/u","size":13673255};let box=null;const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),U=f=>box?box.url(f):f;
 async function unlock(){
   if(!LOCK)return;const S=crypto.subtle,dec=(k,iv,d)=>S.decrypt({name:'AES-GCM',iv:b64(iv)},k,d),imp=r=>S.importKey('raw',r,'AES-GCM',false,['decrypt']);let key=null;
   const test=async r=>{try{const k=await imp(r);await dec(k,LOCK.civ,b64(LOCK.check));return k}catch{return null}};
@@ -78,6 +78,7 @@ vec3 l=lit;if(f>0.)l=mix(lit,texture2D(lm,vec2(u.x,1.-u.y)).rgb*L,f);gl_FragColo
     if(m.ground){const o=new T.Mesh(g,gmat);sc.add(o);continue}
     if(m.shrub){H[m.shrub]=g;continue}
     const o={vertexColors:true,side:T.DoubleSide};
+    if(m.glass==2){const o=new T.Mesh(g,new T.MeshBasicMaterial({color:0xe9f2ee,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}));o.renderOrder=5;sc.add(o);continue}
     if(m.glass){glass=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffffff,envMap:sky,reflectivity:1,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide}));glass.renderOrder=5;sc.add(glass);continue}
     if(m.t)o.map=tile[m.t];if(m.l){o.lightMap=LM[m.l];o.lightMapIntensity=j.LMAX*Math.PI}
     const mt=dec(new T.MeshBasicMaterial(o));
@@ -107,7 +108,7 @@ const me=new T.Vector3(),head=new T.Vector3(),fw=new T.Vector3();
 function slide(x,z,dx,dz){ // move in small steps and push away from walls
   const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.04));for(let s=0;s<n;s++){let a=x+dx/n,b=z+dz/n;for(let t=0;t<4;t++){const d=at(a,b);if(d>=R)break;const e=.05,gx=at(a+e,b)-at(a-e,b),gz=at(a,b+e)-at(a,b-e),l=Math.hypot(gx,gz);if(l<1e-5)break;a+=gx/l*(R-d+.002);b+=gz/l*(R-d+.002)}if(at(a,b)<R*.8)break;x=a;z=b}return[x,z]}
 let eye=1.65,yaw=0,pitch=0,y=0;
-const PL={Street:[-17,10.5,-90],'Front door':[-2.6,10.5,-90],Hall:[5.1,8.9,60],'Great room':[7.9,9.7,-120],Kitchen:[10.9,7.75,35],'Living area':[11.6,11.1,110],'Bedroom 4':[14.3,12.5,-110],'Main bedroom':[7.9,2.8,-60],'Dressing room':[4.5,2.7,-60],'En-suite':[2.5,2.7,50],Utility:[2.9,4.8,90],Bathroom:[2.6,8.1,80],'Bedroom 2':[3.1,11.6,180],'Bedroom 3':[6.6,11.6,180],Patio:[17.3,6.2,70],Garden:[26,9,90]};
+const PL={Street:[-17,10.5,-90],'Front door':[-2.6,10.5,-90],Hall:[3.4,9.9,-75],'Great room':[7.9,9.7,-120],Kitchen:[10.9,7.75,35],'Living area':[11.6,11.1,110],'Bedroom 4':[14.3,12.5,-110],'Main bedroom':[7.9,2.8,-60],'Dressing room':[4.35,1.3,-150],'En-suite':[2.5,2.7,50],Utility:[2.9,4.8,90],Bathroom:[1.5,8.6,35],'Bedroom 2':[3.1,11.6,180],'Bedroom 3':[6.6,11.6,180],Patio:[17.3,6.2,70],Garden:[26,9,90]};
 function free(x,z){if(at(x,z)>=R)return[x,z];for(let r=.05;r<2.5;r+=.05)for(let a=0;a<24;a++){const u=x+r*Math.cos(a*.262),v=z+r*Math.sin(a*.262);if(at(u,v)>=R+.03)return[u,v]}return[x,z]}
 function place(x,z){ // put the head (not the rig) at this point
   if(ren.xr.isPresenting){cam.getWorldPosition(head);rig.position.x+=x-head.x;rig.position.z+=z-head.z}else{rig.position.x=x;rig.position.z=z}y=floor(x,z);rig.position.y=y+(ren.xr.isPresenting?0:eye)}
@@ -148,7 +149,7 @@ window.walk={T,sc,cam,rig,ren,go,place,at,slide,floor,PL,look:(a,b)=>{yaw=a;pitc
 try{await unlock();await load();$('msg').hidden=true;go('Great room');ren.setAnimationLoop(frame);
   let ok=false;try{ok=isSecureContext&&await navigator.xr?.isSessionSupported('immersive-vr')}catch{}
   if(ok){const b=document.createElement('button');b.id='vr';b.textContent='Start VR';$('top').prepend(b);document.querySelectorAll('#help p').forEach(e=>e.hidden=!e.classList.contains('v'));
-    b.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});ren.xr.setFramebufferScaleFactor(1.1);await ren.xr.setSession(s);rig.position.y=y;setTimeout(()=>go('Front door'),400);s.updateTargetFrameRate?.(72).catch(()=>{});s.addEventListener('end',()=>{rig.rotation.y=0;cam.position.set(0,0,0);size();go('Great room')})}catch(e){$('help').hidden=false;$('help').querySelector('.v').textContent='VR did not start: '+e.message}}}
+    b.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});ren.xr.setFramebufferScaleFactor(1.0);await ren.xr.setSession(s);rig.position.y=y;setTimeout(()=>go('Front door'),400);s.updateTargetFrameRate?.(72).catch(()=>{});s.addEventListener('end',()=>{rig.rotation.y=0;cam.position.set(0,0,0);size();go('Great room')})}catch(e){$('help').hidden=false;$('help').querySelector('.v').textContent='VR did not start: '+e.message}}}
   // keep a copy on this device, so that the page opens without internet
   if('serviceWorker' in navigator&&isSecureContext&&/github\.io$|^localhost$/.test(location.hostname)){const had=!!navigator.serviceWorker.controller,O=$('off');O.hidden=false;O.textContent=had?'Saved on this device. It opens without internet.':'Saving a copy on this device. Please wait.';
     navigator.serviceWorker.addEventListener('message',e=>{if(e.data=='saved')O.textContent='Saved on this device. It opens without internet.'});
