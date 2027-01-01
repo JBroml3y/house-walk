@@ -19,6 +19,7 @@ button{font:500 15px/1 inherit;font-family:inherit;color:var(--ink);background:v
 #help{position:absolute;left:12px;bottom:12px;max-width:min(440px,calc(100% - 24px));background:var(--bg);padding:12px 16px}#help p{margin:0 0 6px}#help p:last-of-type{margin:0}#help b{font-weight:600}#help button{margin-top:10px}
 #stick{position:absolute;right:20px;bottom:20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid rgba(17,17,17,.5)}#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:#111;opacity:.75}
 @media(hover:hover){#stick{display:none}}
+@media(hover:none){#help{bottom:156px}}
 </style></head><body>
 <div id="msg"><div id="mt">Loading the house</div><progress id="bar" max="1" value="0"></progress>
 <form id="gate" hidden><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required><button>Open</button><p id="gm" role="alert"></p></form></div>
@@ -42,7 +43,7 @@ const tl=new T.TextureLoader(),maxA=Math.min(8,ren.capabilities.getMaxAnisotropy
 const tx=(f,o={})=>new Promise((ok,no)=>tl.load(U(f),t=>{t.colorSpace=o.raw?T.NoColorSpace:T.SRGBColorSpace;if(o.rep){t.wrapS=t.wrapT=T.RepeatWrapping}t.anisotropy=o.an??1;if(o.ch)t.channel=o.ch;if(o.nomip){t.generateMipmaps=false;t.minFilter=T.LinearFilter}ok(t)},undefined,no));
 async function bin(f,n){const r=await fetch(f);if(!r.ok)throw Error(f);const rd=r.body.getReader(),b=new Uint8Array(n);let g=0;for(;;){const{done,value}=await rd.read();if(done)break;b.set(value,g);g+=value.length;$('bar').value=.05+.8*g/n}return b.buffer}
 // ---------- lock: on the public link, all house files are in one encrypted file
-const LOCK={"salt":"nL+FPPXAhBFKVFemUyP2Og==","iter":1500000,"iv":"NpUJmaqoqXCYnTVJ","civ":"KaJsuvUuEubrM+P0","check":"1n/qoG1FT5YqpLZF4XR9YG/u","size":13673255};let box=null;const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),U=f=>box?box.url(f):f;
+const LOCK={"salt":"nL+FPPXAhBFKVFemUyP2Og==","iter":1500000,"iv":"5Dko+nb63UIURzQt","civ":"z+Z+WYXeig7KQDyI","check":"QU5sfHlC/RZfRcNfsar460hE","size":13673255};let box=null;const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),U=f=>box?box.url(f):f;
 async function unlock(){
   if(!LOCK)return;const S=crypto.subtle,dec=(k,iv,d)=>S.decrypt({name:'AES-GCM',iv:b64(iv)},k,d),imp=r=>S.importKey('raw',r,'AES-GCM',false,['decrypt']);let key=null;
   const test=async r=>{try{const k=await imp(r);await dec(k,LOCK.civ,b64(LOCK.check));return k}catch{return null}};
