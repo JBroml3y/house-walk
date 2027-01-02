@@ -43,7 +43,7 @@ const tl=new T.TextureLoader(),maxA=Math.min(8,ren.capabilities.getMaxAnisotropy
 const tx=(f,o={})=>new Promise((ok,no)=>tl.load(U(f),t=>{t.colorSpace=o.raw?T.NoColorSpace:T.SRGBColorSpace;if(o.rep){t.wrapS=t.wrapT=T.RepeatWrapping}t.anisotropy=o.an??1;if(o.ch)t.channel=o.ch;if(o.nomip){t.generateMipmaps=false;t.minFilter=T.LinearFilter}ok(t)},undefined,no));
 async function bin(f,n){const r=await fetch(f);if(!r.ok)throw Error(f);const rd=r.body.getReader(),b=new Uint8Array(n);let g=0;for(;;){const{done,value}=await rd.read();if(done)break;b.set(value,g);g+=value.length;$('bar').value=.05+.8*g/n}return b.buffer}
 // ---------- lock: on the public link, all house files are in one encrypted file
-const LOCK={"salt":"nL+FPPXAhBFKVFemUyP2Og==","iter":1500000,"iv":"UdkAMFBYRTbZ0Xw0","civ":"tKRSDYcoNWiAbE85","check":"zE5shhE8YEyGwhRcGeU8TzQv","size":13509202};let box=null;const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),U=f=>box?box.url(f):f;
+const LOCK={"salt":"xyN7UG0eLFOdw7jr3RhEXQ==","iter":1500000,"iv":"30MRNiTNZtNpVTxc","civ":"U3nkWTXDLIZiK4sw","check":"IHcw8Jq/wJ0MKTcqMwSSYa9c","size":13509202};let box=null;const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),U=f=>box?box.url(f):f;
 async function unlock(){
   if(!LOCK)return;const S=crypto.subtle,dec=(k,iv,d)=>S.decrypt({name:'AES-GCM',iv:b64(iv)},k,d),imp=r=>S.importKey('raw',r,'AES-GCM',false,['decrypt']);let key=null;
   const test=async r=>{try{const k=await imp(r);await dec(k,LOCK.civ,b64(LOCK.check));return k}catch{return null}};
